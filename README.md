@@ -6,11 +6,16 @@
 
 ```sh
 python3 -m app demo
+python3 -m app inquiry-demo
 python3 -m app seed
 python3 -m app commands --role operator
 python3 -m app call score-locale --role operator --body '{"language":"fr"}'
 python3 -m unittest -q
 ```
+
+`python3 -m app inquiry-demo` 回放“法语查水波纹纸 → 外地一坊 256 个单张货号 +
+本地两坊各 6 张（共 268）→ 12 张配货与发货/自提方案 → 40 连开 4ms 门禁 →
+晚到成交卖空原单 → 幂等复核对账”的完整值班场景，规则与命令见 [询价单说明](docs/inquiry.md)。
 
 Docker 启动使用 `docker compose up -d --build --wait`。Gateway 监听 `http://127.0.0.1:19911`，可用 `GET /health` 探测。`SERVICE_PORT` 可覆盖端口，`SERVICE_DATABASE` 可覆盖本地 SQLite 路径。`./data/service.sqlite3` 为默认本地文件。结束时运行 `docker compose down`；仅需清除本地状态时追加 `-v`。
 
@@ -18,8 +23,8 @@ HTTP 先 `POST /session` 取得短期令牌，然后将 JSON 发送给 `POST /co
 
 ## 业务操作
 
-- 三角色均可用 `texture-record`、`workshop-swatches`、`grammage-range`、`surface-families`、`touch-grade`、`lightweight-sample`、`sheet-record`、`maker-catalog`、`texture-availability`、`region-offer`、`paper-supply`、`term-record`、`sample-vocab`、`language-variants`、`high-confidence`、`judgment-record`、`locale-probes`、`exact-label`、`graded-levels`、`query-coverage`、`edition-record`、`release-book`、`language-status`、`high-quality-release`、`fair-lookup`。
-- 操作员和管理员可用 `withdrawn-textures`、`offer-sheet`、`withdrawn-sheets`、`weight-stock`、`reduce-stock`、`submit-translation`、`waiting-terms`、`surface-names`、`label-query`、`wrong-texture-labels`、`void-labels`、`score-locale`、`stale-release-book`、`releases-sample-floor`。
+- 三角色均可用 `texture-record`、`workshop-swatches`、`grammage-range`、`surface-families`、`touch-grade`、`lightweight-sample`、`sheet-record`、`maker-catalog`、`texture-availability`、`region-offer`、`paper-supply`、`term-record`、`sample-vocab`、`language-variants`、`high-confidence`、`judgment-record`、`locale-probes`、`exact-label`、`graded-levels`、`query-coverage`、`edition-record`、`release-book`、`language-status`、`high-quality-release`、`fair-lookup`、`inquiry-search`、`inquiry-plan`、`inquiry-record`、`inquiry-list`、`inquiry-shortages`。
+- 操作员和管理员可用 `withdrawn-textures`、`offer-sheet`、`withdrawn-sheets`、`weight-stock`、`reduce-stock`、`submit-translation`、`waiting-terms`、`surface-names`、`label-query`、`wrong-texture-labels`、`void-labels`、`score-locale`、`stale-release-book`、`releases-sample-floor`、`open-inquiry`、`unpack-pack`、`configure-supplier`、`record-deal`、`record-deals`、`reconcile-inquiry`。
 - 管理员专用 `register-texture`、`withdraw-texture`、`remove-sheet`、`retracted-terms`、`accept-translation`、`retract-translation`、`discard-judgment`、`publish-locale`。
 
 [值班交接](docs/shift.md)列出工作流、业务规则和故障分支。实例数据放在 `fixtures/day.json`，业务处理位于 `domain/`，`runtime/` 提供本地 HTTP、授权、审计与 SQLite WAL，`tests/` 包含回归测试。

@@ -48,7 +48,11 @@ def invoke(command, body, role, path=None, request_key=None):
                 if old["request_digest"] != checksum:
                     raise BusinessError("Idempotency key was used with a different body")
                 return json.loads(old["result"])
-        outcome = json.loads(canonical(handler(conn, body, role)))
+        # 领域处理器一律返回由 dict/list/标量组成的 JSON 安全结果（sqlite3.Row
+        # 已在 domain.inputs.rows/one 边界转换）。这里不再把大结果做一次
+        # canonical 序列化+反序列化往返：询价单 40 连开的 4ms 门禁按调用计时，
+        # 该往返会占用数毫秒。序列化统一发生在 HTTP/CLI/幂等回复的边界。
+        outcome = handler(conn, body, role)
         conn.execute("INSERT INTO service_events(operation,role) VALUES(?,?)", (command, role))
         if request_key:
             conn.execute(

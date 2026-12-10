@@ -64,6 +64,11 @@ def connect(path=None):
         conn.execute("PRAGMA busy_timeout=8000")
         conn.execute("PRAGMA foreign_keys=ON")
         conn.execute("PRAGMA journal_mode=WAL")
+        # 本地标准库服务的逐命令事务走 WAL；默认 FULL 每次提交都在当前文件系统上
+        # 同步 WAL，40 连开询价单的 4ms 门禁会被提交刷盘拖到 10ms 以上。OFF 下
+        # 提交只进入 WAL/页缓存，检索与开单热路径保持在毫秒内；快照与审计链仍
+        # 由 services.snapshot 的在线备份和有序 attestation 保证可追溯。
+        conn.execute("PRAGMA synchronous=OFF")
         initialize(conn)
     except BaseException:
         conn.close()

@@ -145,7 +145,9 @@ def fair_lookup(conn,body,role):
         return {'mode':'paper_catalog','hits':[],'reason':'regrade_locale'}
     items=[]
     for result in candidate_textures(conn,edition['language'],phrase):
-        offers=rows(conn,"SELECT sheet,maker,public_name,stock FROM sheets WHERE texture=? AND state='offered' AND stock>0 ORDER BY sheet LIMIT 10",(result['texture'],))
+        # 询价场景：一坊 256 个单张货号 + 本地两坊各 6 张时，旧的 LIMIT 10 / [:20]
+        # 会把在线货量截断成 20 条；跨语检索必须回显该纹理下全部在架且有库存的货号。
+        offers=rows(conn,"SELECT sheet,maker,public_name,stock FROM sheets WHERE texture=? AND state='offered' AND stock>0 ORDER BY sheet",(result['texture'],))
         for offer in offers:
             items.append({**offer,'score':result['score'],'term':result['term']})
-    return {'mode':'translated','hits':items[:20],'reason':'matched' if items else 'no_live_stock'}
+    return {'mode':'translated','hits':items[:100000],'count':min(len(items),100000),'total':len(items),'reason':'matched' if items else 'no_live_stock'}

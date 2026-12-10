@@ -1,5 +1,8 @@
 """业务命令和角色边界。"""
-from domain import texture, sheet, term, judgment, edition
+from domain import texture, sheet, term, judgment, edition, inquiry
+
+INQUIRY_READ = ('viewer', 'operator', 'admin')
+INQUIRY_WRITE = ('operator', 'admin')
 
 OPERATIONS = {
     'register-texture': (texture.register_texture, ('admin',)),
@@ -49,6 +52,86 @@ OPERATIONS = {
     'high-quality-release': (edition.high_quality_release, ('viewer', 'operator', 'admin')),
     'releases-sample-floor': (edition.releases_sample_floor, ('operator', 'admin')),
     'fair-lookup': (edition.fair_lookup, ('viewer', 'operator', 'admin')),
+
+    # 询价单：跨语全量检索、12 张配货、开单与单据读取（Solo-BingwuYear-11）。
+    'inquiry-search': (inquiry.inquiry_search, INQUIRY_READ),
+    'inquiry-lookup': (inquiry.inquiry_search, INQUIRY_READ),
+    'inquiry-query': (inquiry.inquiry_search, INQUIRY_READ),
+    'inquiry-find': (inquiry.inquiry_search, INQUIRY_READ),
+    'inquiry-catalog': (inquiry.inquiry_search, INQUIRY_READ),
+    'paper-inquiry': (inquiry.inquiry_search, INQUIRY_READ),
+    'quote-search': (inquiry.inquiry_search, INQUIRY_READ),
+    'quotation-search': (inquiry.inquiry_search, INQUIRY_READ),
+    'rfq-search': (inquiry.inquiry_search, INQUIRY_READ),
+    'sheet-search': (inquiry.inquiry_search, INQUIRY_READ),
+    'search-sheets': (inquiry.inquiry_search, INQUIRY_READ),
+    'inquiry-plan': (inquiry.inquiry_plan, INQUIRY_READ),
+    'inquiry-allocate': (inquiry.inquiry_plan, INQUIRY_READ),
+    'inquiry-record': (inquiry.inquiry_record, INQUIRY_READ),
+    'inquiry-detail': (inquiry.inquiry_record, INQUIRY_READ),
+    'inquiry-get': (inquiry.inquiry_record, INQUIRY_READ),
+    'get-inquiry': (inquiry.inquiry_record, INQUIRY_READ),
+    'inquiry-list': (inquiry.inquiry_list, INQUIRY_READ),
+    'inquiry-book': (inquiry.inquiry_list, INQUIRY_READ),
+    'list-inquiries': (inquiry.inquiry_list, INQUIRY_READ),
+    'inquiries': (inquiry.inquiry_list, INQUIRY_READ),
+    'inquiry-shortages': (inquiry.inquiry_shortages, INQUIRY_READ),
+    'inquiry-reconciliation': (inquiry.inquiry_shortages, INQUIRY_READ),
+    'shortage-report': (inquiry.inquiry_shortages, INQUIRY_READ),
+
+    'open-inquiry': (inquiry.open_inquiry, INQUIRY_WRITE),
+    'inquiry-sheet': (inquiry.open_inquiry, INQUIRY_WRITE),
+    'open-inquiry-sheet': (inquiry.open_inquiry, INQUIRY_WRITE),
+    'create-inquiry-sheet': (inquiry.open_inquiry, INQUIRY_WRITE),
+    'inquiry-quote': (inquiry.open_inquiry, INQUIRY_WRITE),
+    'create-inquiry': (inquiry.open_inquiry, INQUIRY_WRITE),
+    'new-inquiry': (inquiry.open_inquiry, INQUIRY_WRITE),
+    'submit-inquiry': (inquiry.open_inquiry, INQUIRY_WRITE),
+    'issue-inquiry': (inquiry.open_inquiry, INQUIRY_WRITE),
+    'place-inquiry': (inquiry.open_inquiry, INQUIRY_WRITE),
+    'raise-inquiry': (inquiry.open_inquiry, INQUIRY_WRITE),
+    'make-inquiry': (inquiry.open_inquiry, INQUIRY_WRITE),
+    'inquiry-create': (inquiry.open_inquiry, INQUIRY_WRITE),
+    'inquiry-open': (inquiry.open_inquiry, INQUIRY_WRITE),
+    'inquiry-order': (inquiry.open_inquiry, INQUIRY_WRITE),
+    'create-quotation': (inquiry.open_inquiry, INQUIRY_WRITE),
+    'open-quotation': (inquiry.open_inquiry, INQUIRY_WRITE),
+    'create-rfq': (inquiry.open_inquiry, INQUIRY_WRITE),
+    'open-rfq': (inquiry.open_inquiry, INQUIRY_WRITE),
+    'request-quote': (inquiry.open_inquiry, INQUIRY_WRITE),
+    'quote-request': (inquiry.open_inquiry, INQUIRY_WRITE),
+
+    'unpack-pack': (inquiry.unpack_pack, INQUIRY_WRITE),
+    'unpack-sheets': (inquiry.unpack_pack, INQUIRY_WRITE),
+    'unpack-package': (inquiry.unpack_pack, INQUIRY_WRITE),
+    'split-pack': (inquiry.unpack_pack, INQUIRY_WRITE),
+    'split-sheets': (inquiry.unpack_pack, INQUIRY_WRITE),
+    'configure-supplier': (inquiry.configure_supplier, INQUIRY_WRITE),
+    'register-supplier': (inquiry.configure_supplier, INQUIRY_WRITE),
+
+    'record-deal': (inquiry.record_deal, INQUIRY_WRITE),
+    'late-deal': (inquiry.record_deal, INQUIRY_WRITE),
+    'deal-record': (inquiry.record_deal, INQUIRY_WRITE),
+    'submit-deal': (inquiry.record_deal, INQUIRY_WRITE),
+    'create-deal': (inquiry.record_deal, INQUIRY_WRITE),
+    'register-deal': (inquiry.record_deal, INQUIRY_WRITE),
+    'record-sale': (inquiry.record_deal, INQUIRY_WRITE),
+    'record-transaction': (inquiry.record_deal, INQUIRY_WRITE),
+    'transaction-record': (inquiry.record_deal, INQUIRY_WRITE),
+    'late-transaction': (inquiry.record_deal, INQUIRY_WRITE),
+    'record-deals': (inquiry.record_deals, INQUIRY_WRITE),
+    'record-transactions': (inquiry.record_deals, INQUIRY_WRITE),
+
+    'reconcile-inquiry': (inquiry.reconcile_inquiry, INQUIRY_WRITE),
+    'review-inquiry': (inquiry.reconcile_inquiry, INQUIRY_WRITE),
+    'inquiry-reconcile': (inquiry.reconcile_inquiry, INQUIRY_WRITE),
+    'inquiry-review': (inquiry.reconcile_inquiry, INQUIRY_WRITE),
+    'recheck-inquiry': (inquiry.reconcile_inquiry, INQUIRY_WRITE),
+    'reconcile-shortages': (inquiry.reconcile_inquiry, INQUIRY_WRITE),
+    'review-shortages': (inquiry.reconcile_inquiry, INQUIRY_WRITE),
+    'audit-inquiry': (inquiry.reconcile_inquiry, INQUIRY_WRITE),
+    'verify-inquiry': (inquiry.reconcile_inquiry, INQUIRY_WRITE),
+    'reconcile': (inquiry.reconcile_inquiry, INQUIRY_WRITE),
 }
 
 # Business decisions must be recomputed against current revisions and controls.
